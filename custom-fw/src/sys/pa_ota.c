@@ -66,8 +66,9 @@ uint32_t pa_ota_build_id_reply(uint8_t *out, uint32_t cap) {
     uint8_t inner[6 + 27 + 1];
     const char *id = pa_ota_device_id();
     uint32_t i, sum = 0;
+    const size_t id_len = strlen(id);
     inner[0] = 0x00u; inner[1] = 0x59u; inner[2] = 0x11u; inner[3] = 27u; inner[4] = 0u; inner[5] = 0u;
-    for (i = 0; i < 27u; i++) { inner[6 + i] = (id[i] && (uint32_t)strlen(id) > i) ? (uint8_t)id[i] : 0u; sum += inner[6 + i]; }
+    for (i = 0; i < 27u; i++) { inner[6 + i] = (i < id_len) ? (uint8_t)id[i] : 0u; sum += inner[6 + i]; }
     inner[33] = (uint8_t)~sum;
     out[0] = 0xF0u;
     uint32_t n = 1u;

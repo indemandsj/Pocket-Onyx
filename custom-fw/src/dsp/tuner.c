@@ -4,9 +4,8 @@
  *
  * PITCH DETECTION (rewritten 2026-11-04; the first version copied the stock's zero-crossing timing on a 938 Hz one-pole low-pass, which jittered and took an overtone's crossings for the
  * fundamental, so the reading wandered and a string had to be played again and again): a YIN detector (de Cheveigne & Kawahara 2002: the difference function d(tau), its cumulative mean
- * normalisation, the first dip under a threshold, parabolic interpolation) on the input decimated by 4 to 11,025 Hz, window 512 samples, periods 11..190 samples (1,002 Hz .. 58 Hz: a seven-string's
- * low B is 61.7 Hz). The first dip, not the deepest one, is what keeps the FUNDAMENTAL when an overtone is stronger. It runs in slices of 12 lags per audio block (about 6 k multiply-adds a
- * block; a detection every ~70 ms), so the interrupt stays light, and the result goes through
+ * normalisation, the first dip under a threshold, parabolic interpolation) on the input decimated by 4 to 11,025 Hz, window 384 samples, periods 11..300 samples (approximately 37–1,000 Hz, including bass E1). The first dip, not the deepest one, is what keeps the FUNDAMENTAL when an overtone is stronger. It runs in slices of 16 lags per audio block (about 6 k multiply-adds a
+ * block; a detection every ~35 ms), so the interrupt stays light, and the result goes through
  *   - a median of the last five detections (a single wrong one - an octave slip, a pluck transient - never reaches the screen),
  *   - a lock only when two detections in a row agree within 3 %,
  *   - the 62-cent note hysteresis (a string held between two notes does not flicker the name),
@@ -21,13 +20,17 @@
 
 #define TUNER_DEC      4u
 #define TUNER_TAU_MIN  11u
-#define TUNER_TAU_MAX  190u
-#define TUNER_WIN      512u
+#define TUNER_TAU_MAX  PA_TUNER_MAX_LAG
+#define TUNER_WIN      384u
 #define TUNER_NEED     (TUNER_WIN + TUNER_TAU_MAX)
-#define TUNER_SLICE    12u
+#define TUNER_SLICE    16u
 #define TUNER_GATE_Q21 500        /* a raw block peak under this (-72 dBFS) is "no signal" */
 #define TUNER_HOLD_BLOCKS 2756u   /* 4 s of 64-sample blocks at 44.1 kHz */
 #define TUNER_YIN_THRESH 0.15f
+
+/* The oldest window sample must survive all slices at the device block size. */
+_Static_assert(TUNER_NEED + ((TUNER_TAU_MAX + TUNER_SLICE - 1u) / TUNER_SLICE) *
+               (PA_BLOCK_N / TUNER_DEC) <= PA_TUNER_RING, "tuner ring too small");
 
 static const float k_log2_to_semi = 12.0f;
 
@@ -128,7 +131,7 @@ static void tuner_det_start(pa_tuner_state_t *t) {
     const uint32_t base = t->det_w0 - TUNER_NEED;
     int32_t pk = 1;
     for (uint32_t i = 0; i < TUNER_NEED; i++) { int32_t v = ring_at(t, base + i); if (v < 0) v = -v; if (v > pk) pk = v; }
-    /* scale the window so its peak sits in 512..1023: the squared differences then fit 32 bits over 512 terms */
+    /* scale the window so its peak sits in 512..1023: the squared differences then fit 32 bits over 384 terms */
     int sh = 0;
     while ((pk >> sh) > 1023 && sh < 10) sh++;
     int lsh = 0;

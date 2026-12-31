@@ -2457,7 +2457,7 @@ void pa_ui_midi_control(pa_ui_ctx_t *ui, pa_fx_chain_t *chain, const pa_midi_ev_
         switch (e->a) {
         case 0: ui->drum_playing = v ? 1u : 0u; break;
         case 1: ui->drum_bpm = (uint16_t)(40 + midi_clamp(v, 0, 220)); settings = 1; break;
-        case 2: ui->drum_pattern = (uint8_t)midi_clamp(v, 0, (int)PA_DRUM_GROOVE_STYLE_COUNT - 1); settings = 1; break;
+        case 2: ui->drum_pattern = (uint8_t)midi_clamp(v, 0, (int)PA_DRUM_STYLE_COUNT - 1); settings = 1; break;
         case 3: ui->drum_volume = (uint8_t)midi_clamp(v, 0, 100); settings = 1; break;
         case 4: ui->drum_drums_on = v ? 1u : 0u; settings = 1; break;
         default: break;
@@ -3103,9 +3103,9 @@ void pa_ui_handle_inputs(pa_ui_ctx_t *ui, pa_fx_chain_t *chain,
     /* 7. Groove Station Screen
      *
      * The redesign's controls: VOL- / VOL+ is the drum volume (one segment of
-     * 10 % per press), < > is the style (40 of them, wrapping), the PARA knob
+     * 10 % per press), < > is the style (49 of them, wrapping), the PARA knob
      * is the tempo and a PARA press is play / stop. There is no drums on /
-     * off and no click mode: the metronome patterns are gone from the UI. */
+     * off toggle; METRO 0–8 are selectable click patterns. */
     if (ui->view == PA_UI_VIEW_DRUMS) {
         /* VOL- / VOL+ adjusts dedicated Drum Volume (0..100%) */
         if (buttons_pressed & PA_BTN_VOL_MINUS) {
@@ -3116,15 +3116,15 @@ void pa_ui_handle_inputs(pa_ui_ctx_t *ui, pa_fx_chain_t *chain,
             ui->drum_volume = (ui->drum_volume <= 90u) ? (uint8_t)(ui->drum_volume + 10u) : 100u;
             ui->dirty = 1;
         }
-        /* < > = Previous / next style (40 of them, wrapping) */
+        /* < > = Previous / next style (49 of them, wrapping) */
         if (buttons_pressed & PA_BTN_LEFT) {
-            ui->drum_pattern = (ui->drum_pattern == 0) ? (PA_DRUM_GROOVE_STYLE_COUNT - 1u)
+            ui->drum_pattern = (ui->drum_pattern == 0) ? (PA_DRUM_STYLE_COUNT - 1u)
                                                         : (uint8_t)(ui->drum_pattern - 1u);
             pa_ui_mark_settings_dirty(ui);
             ui->dirty = 1;
         }
         if (buttons_pressed & PA_BTN_RIGHT) {
-            ui->drum_pattern = (uint8_t)((ui->drum_pattern + 1u) % PA_DRUM_GROOVE_STYLE_COUNT);
+            ui->drum_pattern = (uint8_t)((ui->drum_pattern + 1u) % PA_DRUM_STYLE_COUNT);
             pa_ui_mark_settings_dirty(ui);
             ui->dirty = 1;
         }

@@ -399,7 +399,7 @@ int pa_preset_restore(uint8_t idx, const pa_preset_t *in) {
 }
 
 /* One scratch bank shared by the factory reset and the user-preset clean (they never run together; a second copy overflowed the pool). */
-static pa_preset_t s_reset_scratch[PA_PRESET_COUNT] __attribute__((section(".pool"), aligned(4)));
+static pa_preset_t s_reset_scratch[PA_PRESET_COUNT] PA_POOL_SECTION __attribute__((aligned(4)));
 
 /* Erase B first, then rewrite A: if power drops in between, A (old data) is still
  * the only valid bank, so a half-finished reset can never "resurrect" newer data.

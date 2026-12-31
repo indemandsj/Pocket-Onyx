@@ -9,6 +9,7 @@
  *   - Zero dynamic allocations during audio processing
  */
 #include <string.h>
+#include "../../include/pa_config.h"
 #include <stdio.h>
 #include <math.h>
 #include "../../include/pa_user_nam.h"
@@ -451,7 +452,7 @@ int pa_user_nam_set_name(uint8_t user_idx, const char *name) {
 
 /* Scratch for reading a NAM blob out of flash. .pool, not .bss - see the note in sysex.c. The RAM copy is PA_NAM_BLOB_MAX; a flash slot is PA_FLASH_USER_NAM_SLOT_SIZE (8 KB).
  * The update session (ota_hw.c) borrows it: it is idle while the main loop is inside the session. */
-static uint8_t s_model_blob_buf[PA_NAM_BLOB_MAX] __attribute__((section(".pool"), aligned(4)));
+static uint8_t s_model_blob_buf[PA_NAM_BLOB_MAX] PA_POOL_SECTION __attribute__((aligned(4)));
 uint8_t *pa_user_nam_scratch(uint32_t *n) { *n = (uint32_t)sizeof s_model_blob_buf; return s_model_blob_buf; }
 
 int pa_user_nam_delete(uint8_t user_idx) {

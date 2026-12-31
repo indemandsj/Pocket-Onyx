@@ -241,7 +241,11 @@ Write-Host "`n=== [2/5] Cross-Compiling for JieLi AC791N (pi32v2 / r3) ===" -For
 
 # A build id for every build (yyMMddHHmm, as a number and as text): the firmware writes it to SRAM at boot, and jl_ram_read.py prints it
 # first in every readout, so a recovered log always says which build produced it. It is regenerated on each run.
-$buildStamp = Get-Date
+# For repeat builds, fix the timestamp to a source revision's Unix epoch (UTC).
+# Normal developer builds retain the original wall-clock identity.
+$buildStamp = if ($env:SOURCE_DATE_EPOCH) {
+    [DateTimeOffset]::FromUnixTimeSeconds([long]$env:SOURCE_DATE_EPOCH).UtcDateTime
+} else { Get-Date }
 $buildNum = [uint32]($buildStamp.ToString("yyMMddHHmm"))
 $buildTxt = $buildStamp.ToString("yyyy-MM-dd HH:mm")
 $gitRev = ""

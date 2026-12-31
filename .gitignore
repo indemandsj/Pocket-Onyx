@@ -154,3 +154,6 @@ custom-fw/tools/toolchain/
 # Build-Onyx-BLE.ps1: its output (a firmware with the radio on is not published) and the source it downloads when run outside the repository
 Onyx-BLE-build/
 Pocket-Onyx/
+
+# Local Python virtual environment
+.venv/

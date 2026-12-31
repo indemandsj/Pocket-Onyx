@@ -140,6 +140,10 @@ powershell -ExecutionPolicy Bypass -File "custom-fw/build.ps1" -Ble
 
 This compiles in the Optimist BLE stack and activates the on-chip 2.4 GHz radio.
 
+### macOS development
+
+The native Apple Silicon emulator and host regression commands are in [Development](docs/DEVELOPMENT.md). The actual Pocket AMP firmware still needs the JieLi device toolchain.
+
 ### Build Command
 From the repository root:
 

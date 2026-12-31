@@ -29,9 +29,7 @@
 #define PA_DRUM_STYLE_COUNT 49
 #define PA_DRUM_METRO_4_4   43u   /* "METRO 3": 4 clicks per bar */
 
-/* The Groove Station shows the 40 groove styles; the 9 METRO styles are the metronome
- * patterns and the redesign has no click mode.  They are still in the table (and still
- * play as click patterns) but the screen cannot select them. */
+/* Styles 0..39 are grooves; 40..48 are metronome click patterns. */
 #define PA_DRUM_GROOVE_STYLE_COUNT 40u
 
 /* --- timing grid --------------------------------------------------------- */

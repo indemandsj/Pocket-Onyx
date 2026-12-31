@@ -437,7 +437,7 @@ static void settings_to_ui(const pa_settings_t *st, pa_ui_ctx_t *ui) {
     ui->tuner.mute_output = st->tuner_mute;
     ui->tuner.ref_a4_hz = (st->tuner_ref_hz >= 430 && st->tuner_ref_hz <= 450) ? st->tuner_ref_hz : 440;
     ui->drum_bpm        = st->drum_bpm;
-    ui->drum_pattern    = st->drum_pattern;
+    ui->drum_pattern    = st->drum_pattern < PA_DRUM_STYLE_COUNT ? st->drum_pattern : 0;
     ui->drum_volume     = st->drum_volume;
     ui->drum_drums_on   = st->drum_drums_on;
     ui->eq_enabled      = st->eq_enabled;
@@ -478,6 +478,15 @@ static void settings_from_ui(pa_settings_t *st, const pa_ui_ctx_t *ui) {
     for (int b = 0; b < 5; b++) st->eq_bands_db[b] = ui->eq_bands_db[b];
 }
 
+/* Restore a valid saved settings record without reinitialising the audio chain.
+ * The emulator has its own preset/model bootstrap, but must not discard saved
+ * settings just because it does not call the device boot function. */
+int pa_audio_core_restore_settings(pa_ui_ctx_t *ui) {
+    int rc = pa_settings_load(&g_settings);
+    if (rc == 0) settings_to_ui(&g_settings, ui);
+    return rc;
+}
+
 /* ---- boot ---------------------------------------------------------------- */
 void pa_audio_core_boot(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_usb_ble_ctx_t *usb,
                         pa_drums_t *drums, pa_cpu_meter_t *meter,
@@ -485,8 +494,7 @@ void pa_audio_core_boot(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_usb_ble_ctx_t 
     (void)usb; (void)drums; (void)meter; (void)bsp;
     pa_preset_init();
     pa_user_nam_init();
-    pa_settings_load(&g_settings);                 /* defaults if blank / corrupt */
-    settings_to_ui(&g_settings, ui);
+    if (pa_audio_core_restore_settings(ui) != 0) settings_to_ui(&g_settings, ui); /* defaults if blank / corrupt */
     pa_ui_set_theme(ui->theme);
     if (bsp && bsp->set_backlight) bsp->set_backlight(ui->display_brightness);
     pa_ui_apply_io_settings(ui, chain);
@@ -797,7 +805,7 @@ void pa_audio_core_tick(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_drums_t *drums
      * engine's own METRO handling is keyed off the style number, so the old
      * pa_drums_set_click() switch has gone). */
     pa_drums_set_bpm(drums, ui->drum_bpm);
-    pa_drums_set_style(drums, (uint8_t)(ui->drum_pattern % PA_DRUM_GROOVE_STYLE_COUNT));
+    pa_drums_set_style(drums, (uint8_t)(ui->drum_pattern % PA_DRUM_STYLE_COUNT));
     pa_drums_set_level(drums, ui->drum_volume);
     pa_drums_set_playing(drums, ui->drum_playing);
     /* the playhead shows the step that is sounding (not the next one), so the tall

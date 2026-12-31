@@ -234,6 +234,8 @@ EMU_EXPORT void emu_init(void) {
     g_fx_chain.meter = &g_cpu_meter;
 
     pa_ui_init(&g_ui);
+    pa_audio_core_restore_settings(&g_ui);
+    pa_ui_set_theme(g_ui.theme);
     g_ui.sram_used_bytes = (uint32_t)g_sram_cur;
     /* Push the Settings > Input / Output into the DSP. The device's boot does
      * this (pa_audio_core_boot -> pa_ui_apply_io_settings); the emulator did

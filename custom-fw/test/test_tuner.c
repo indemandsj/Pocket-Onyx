@@ -175,6 +175,26 @@ static void run_real_tests(void) {
         }
         CHECK(worst <= 210, "every string locks within %d blocks (%.0f ms)", worst, worst * 1000.0 * PA_BLOCK_N / FS);
     }
+    printf("[13] four-string bass: standard EADG with strong and weak fundamentals...\n");
+    {
+        static const double bass_f[] = {41.20345, 55.0, 73.4162, 97.99885};
+        static const int bass_note[] = {4, 9, 2, 7};
+        static const int bass_oct[] = {1, 1, 2, 2};
+        for (int weak = 0; weak < 2; weak++) for (int i = 0; i < 4; i++) {
+            for (int detune = -15; detune <= 15; detune += 15) {
+                pa_tuner_init(&t); t.active = 1;
+                double f = bass_f[i] * pow(2.0, (double)detune / 1200.0);
+                for (int b = 0; b < 400; b++) {
+                    string_tone(buf, f, weak ? amps_weak : amps_norm, 8, 0.25, 0.002, phase, (long)b * PA_BLOCK_N);
+                    pa_tuner_process_block(&t, buf, PA_BLOCK_N);
+                }
+                CHECK(t.signal_locked && t.note_index == bass_note[i] && t.octave == bass_oct[i] &&
+                    abs(t.cents - detune) <= 2, "bass %s%d weak=%d detune=%+d reads %s%d %+d",
+                    k_note_names[bass_note[i]], bass_oct[i], weak, detune,
+                    k_note_names[t.note_index], t.octave, t.cents);
+            }
+        }
+    }
     (void)cents_of;
 }
 

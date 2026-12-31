@@ -22,6 +22,7 @@ loads starts from slightly different firmware state, so one warm-up run is done 
 
     python custom-fw/emu/test_block_adapter.py [path/to/pocket_amp_emu.dll]
 """
+from native_library import LIBRARY_PATH
 import ctypes
 import os
 import random
@@ -30,7 +31,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "pocket_amp_emu.dll")
+DLL = sys.argv[1] if len(sys.argv) > 1 else str(LIBRARY_PATH)
 d = ctypes.CDLL(os.path.abspath(DLL))
 fp = ctypes.POINTER(ctypes.c_float)
 d.emu_process_audio_f32.argtypes = [fp, fp, fp, ctypes.c_int]

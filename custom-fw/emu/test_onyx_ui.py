@@ -6,6 +6,7 @@ Tests all 15 screens, navigation transitions, button inputs, encoder rotation, a
 
 import os
 import sys
+from native_library import LIBRARY_PATH
 import ctypes
 import time
 from pathlib import Path
@@ -18,7 +19,7 @@ except ImportError:
     HAS_PIL = False
 
 EMU_DIR = Path(__file__).resolve().parent
-DLL_PATH = EMU_DIR / "pocket_amp_emu.dll"
+DLL_PATH = LIBRARY_PATH
 SNAPSHOTS_DIR = EMU_DIR / "test_snapshots"
 SNAPSHOTS_DIR.mkdir(exist_ok=True)
 

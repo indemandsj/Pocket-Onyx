@@ -126,6 +126,9 @@ void pa_audio_core_tick(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_drums_t *drums
                         const pa_board_services_t *bsp,
                         uint32_t buttons, int32_t enc_delta, const uint16_t *pots);
 
+/* Restore valid flash settings; leave UI defaults on a blank/corrupt record. */
+int pa_audio_core_restore_settings(pa_ui_ctx_t *ui);
+
 /* The device's boot sequence: init the store, the user NAM registry and the
  * settings, then apply the last-used preset. */
 void pa_audio_core_boot(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_usb_ble_ctx_t *usb,

@@ -318,7 +318,7 @@ Source: `pa_settings_t` [F] (`pa_settings.h`) and the Groove Station state. `EXT
 | | 19 | USB audio mode (an audio interface's direct monitoring): 0 AMP, 1 INTERFACE (output = the PC's audio only, the recording is the dry guitar), 2 INTERFACE + DIRECT MONITOR (the dry guitar is also heard) | 0 / 1 / 2 |
 | 9 GROOVE | 0 | play | 0 / 1 |
 | | 1 | BPM | 40..260, `D = bpm - 40` |
-| | 2 | pattern | 0..39 |
+| | 2 | pattern | 0..48 (40..48: metronome) |
 | | 3 | volume | 0..100 |
 | | 4 | drums on | 0 / 1 |
 | 10 PRESET | 0 | preset volume | 0..100 |
