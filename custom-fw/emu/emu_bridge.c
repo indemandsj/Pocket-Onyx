@@ -1,5 +1,7 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
-/* Copyright (C) 2026 The Onyx Authors (@28spawn) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Copyright (C) 2026 The Onyx Authors (@28spawn) */
+
 /*
  * custom-fw/emu/emu_bridge.c — Pocket Amp Hardware-in-the-Loop (HIL) Native C Emulator Bridge
  *
@@ -1189,6 +1191,12 @@ EMU_EXPORT void emu_set_slot_param(int slot, int param_id, int val_0_to_100) {
     }
     pa_fx_chain_set_param(&g_fx_chain, (pa_fx_slot_id_t)slot, param_id, q21_val);
     g_ui.dirty = 1;
+}
+
+/* Report the compiled groove bank. */
+EMU_EXPORT int emu_get_groove_count(void) { return PA_DRUM_STYLE_COUNT; }
+EMU_EXPORT const char *emu_get_groove_name(int i) {
+    return (i >= 0 && i < PA_DRUM_STYLE_COUNT) ? pa_drums_get_style_name((uint8_t)i) : "";
 }
 
 /* Control procedural 808/909 Drum Machine */

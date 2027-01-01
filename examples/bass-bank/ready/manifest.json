@@ -1,0 +1,165 @@
+{
+  "amp": [
+    {
+      "index": 0,
+      "name": "B15 U47",
+      "source": "Ampeg B-15 Fliptop",
+      "member": "Ampeg B15  U47.nam",
+      "kind": "rig",
+      "file": "NAM01_B15_U47.bin",
+      "sha256": "12d6b2a0e48ea76d8bf2237481926efce7634c94fb738ff73728fc6c17e87ef0",
+      "original_sha256": "9eb421c5ea2df1ec446746980e82ab7017c110b18dfe1732c924aa25f579daad",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, cabinet baked in, level matched to the stock amps (+1.75 dB)"
+    },
+    {
+      "index": 1,
+      "name": "Noble DI",
+      "source": "Noble Bass Preamp",
+      "member": "noble bass pre - bass 10_30 treble 9 low cut off.nam",
+      "kind": "di",
+      "file": "NAM02_Noble_DI.bin",
+      "sha256": "8380876d8404165fb4246741c3c06ec50cf68ae4e005e9caa9d4991e5deeada6",
+      "original_sha256": "5ecb31e0e5cadcde339b99a001b72ab70f322f8dc503a825b0b26da5465276fd",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (-4 dB)"
+    },
+    {
+      "index": 2,
+      "name": "TH500",
+      "source": "Aguilar Tone Hammer 500",
+      "member": "Aguilar Tone Hammer 500.nam",
+      "kind": "head",
+      "file": "NAM03_TH500.bin",
+      "sha256": "8e930e71bbb44825e79de4c57cf31b12eb30e7e0464d13d3b00ad7af4bb58695",
+      "original_sha256": "e50efce99ca39c21130e4c5aa0c8b4e641254da09a8f245c818f7593c8507861",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (+8.75 dB)"
+    },
+    {
+      "index": 3,
+      "name": "Motown DI",
+      "source": "Acme Audio Motown D.I. WB-3",
+      "member": "LEVEL_ 6.nam",
+      "kind": "di",
+      "file": "NAM04_Motown_DI.bin",
+      "sha256": "1001ee192fb956e8f204397ab340a632cfcb2014d417ef1a09319f2595e429ca",
+      "original_sha256": "8cb2625a4ed4d592265ecb6cbfcd8424b6171b85a664d565d5fa5700045035a5",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (+10.25 dB)"
+    },
+    {
+      "index": 4,
+      "name": "SVT 6x10",
+      "source": "Ampeg SVT Classic with 6x10",
+      "member": "Ampeg SVT - MD 421.nam",
+      "kind": "rig",
+      "file": "NAM05_SVT_6x10.bin",
+      "sha256": "35b18a40e193ba4761114f77784d9a67c15a2df5690d0a9b2fdcdc5bace590ef",
+      "original_sha256": "5dddcb8e088ac9a1bfb8794f704eaa6d3c4653339f7266fb02dcc7cb20418c69",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, cabinet baked in, level matched to the stock amps (+6.5 dB)"
+    },
+    {
+      "index": 5,
+      "name": "Little Mark",
+      "source": "Mark Bass Little Mark",
+      "member": "Mark Bass Little Mark Gain 6 Low 5,5 High 5 VLE Off.nam",
+      "kind": "head",
+      "file": "NAM06_Little_Mark.bin",
+      "sha256": "52af3420f88290cc6632f96048b46aea4774db59295494a34791ace4f4a039b7",
+      "original_sha256": "8302633343edb8eb9fec8850a55b6637dc70978c45df4b4bcd4d1e6d7d17e2c6",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (+5 dB)"
+    },
+    {
+      "index": 6,
+      "name": "Rumble 100",
+      "source": "Fender Rumble 100",
+      "member": "Fender Rumble 100 - Low 5, Mid 5, High 5 - Default.nam",
+      "kind": "head",
+      "file": "NAM07_Rumble_100.bin",
+      "sha256": "801aa8ff97ba9ab7e0ebbeebc82336dd44361ad932d43057ee0a61e4977c4093",
+      "original_sha256": "9c286d2ded8c028c9bd6de025ef5e4519922998d6bf8082f57f77898f18ab101",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (+12 dB)"
+    },
+    {
+      "index": 7,
+      "name": "GK MB500",
+      "source": "GK Mb500",
+      "member": "Gk_mb500_line_1.nam",
+      "kind": "head",
+      "file": "NAM08_GK_MB500.bin",
+      "sha256": "e0da26656eb34981d0aa2ad514e6092396567aacab1fd6ffd29e3fc0e3cad285",
+      "original_sha256": "47606394f45d74f0db38341f61546a214adeb3999ea002351251f2e2219f8446",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, level matched to the stock amps (+10.75 dB)"
+    },
+    {
+      "index": 8,
+      "name": "B15 Dual Mic",
+      "source": "Ampeg B-15 Fliptop",
+      "member": "Ampeg B15 Sum - U47 and M80.nam",
+      "kind": "rig",
+      "file": "NAM09_B15_Dual_Mic.bin",
+      "sha256": "9d6ee5f8ac6ba856783daa6f90769b7b6550e6604f830a969d28e0bf19b4b38d",
+      "original_sha256": "3e1098d0b002c794efa9b0cbf4fb766e074c41ff486e0ce661dc00c9a7587edd",
+      "conversion": "ToneHunt .nam converted: A2 Lite WaveNet, 1871 weights, cabinet baked in, level matched to the stock amps (+1.75 dB)"
+    }
+  ],
+  "cab": [
+    {
+      "index": 0,
+      "name": "Ampeg 410HLF",
+      "source": "Ampeg SVT410HLF",
+      "member": "Ampeg SVT410HLF (MD421 + F47).wav",
+      "file": "CAB01_Ampeg_410HLF.q18",
+      "sha256": "941c39e9f67ee9471215525f2dd0485be34a530d91bc16321c954a6405bc94f2",
+      "original_sha256": "8cb0431a6e01fcb8e677a910948a09ac19dde55e1b5e811982c631bc88d4135a",
+      "conversion": "WAV 44100 Hz, 22050 samples, cut to 1024 taps with a soft tail"
+    },
+    {
+      "index": 1,
+      "name": "Eminence 115",
+      "source": "1x15 AVLTech Eminence Legend KEL HM-2D",
+      "member": "1x15 AVLTech Eminence Legend KEL HM-2D.wav",
+      "file": "CAB02_Eminence_115.q18",
+      "sha256": "75be042d1d09e6a260e4ec2dc3285d7d6708e511796545b7b3403bad7103aa01",
+      "original_sha256": "72b0ce0390eddb34f3ebfcbfc9bff3373720acf1d25b3a736d95494063fede47",
+      "conversion": "WAV 48000 Hz, 30086 samples resampled to 44.1 kHz, 367 lead-in samples removed, cut to 1024 taps with a soft tail"
+    },
+    {
+      "index": 2,
+      "name": "Glock 210",
+      "source": "Glockenklang DUO 2x10",
+      "member": "Glockenklang DUO 2x10 d6x bal w horn.wav",
+      "file": "CAB03_Glock_210.q18",
+      "sha256": "b8caed1f9e80816721c6ee4c65302ae0592b08b3a9c1273375dc88d71951acbc",
+      "original_sha256": "93e898275ca5abfd27e0816a584b522c330d843e0b1e5d17143db21e49fa9be8",
+      "conversion": "WAV 48000 Hz, 48000 samples resampled to 44.1 kHz, 67 lead-in samples removed, cut to 1024 taps with a soft tail"
+    },
+    {
+      "index": 3,
+      "name": "GK RBH 410",
+      "source": "GK RBH 410",
+      "member": "GK RBH 410 (SM57 + MD421).wav",
+      "file": "CAB04_GK_RBH_410.q18",
+      "sha256": "75d0790c607c3df7dbd4890742940ef1e890ce2dc3031454628c8bacc5298e7f",
+      "original_sha256": "8a5741c311c56519187b84fdb9bacf5bdf0328bc2c289f8c72712bcd49eac7c7",
+      "conversion": "WAV 48000 Hz, 24048 samples resampled to 44.1 kHz, cut to 1024 taps with a soft tail"
+    },
+    {
+      "index": 4,
+      "name": "Glock 210 Edge",
+      "source": "Glockenklang DUO 2x10",
+      "member": "Glockenklang DUO 2x10 cap-edge d6x bal.wav",
+      "file": "CAB05_Glock_210_Edge.q18",
+      "sha256": "ce9e0fa0f1d871fce93b57404f4400ab9d5eb24a12c4c3898b34122a26963a09",
+      "original_sha256": "b3f7b1149fe09d03b552c6422f86a2608a59725586192c19a6d5e1268c01652a",
+      "conversion": "WAV 48000 Hz, 48000 samples resampled to 44.1 kHz, 67 lead-in samples removed, cut to 1024 taps with a soft tail"
+    },
+    {
+      "index": 5,
+      "name": "Glock 210 Dark",
+      "source": "Glockenklang DUO 2x10",
+      "member": "Glockenklang DUO 2x10 left cap-edge d6x bal sm7b w horn.wav",
+      "file": "CAB06_Glock_210_Dark.q18",
+      "sha256": "f0fe26ca9877d8ae8bde3106a2a05176140ca9e599c3a5cbbd8230d1b0bbd33a",
+      "original_sha256": "c9804e9117ffed8ab723bc887f0a4c0b5a424e310d5e33ce9c17398bf40d56df",
+      "conversion": "WAV 48000 Hz, 48000 samples resampled to 44.1 kHz, 67 lead-in samples removed, cut to 1024 taps with a soft tail"
+    }
+  ]
+}

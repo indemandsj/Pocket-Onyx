@@ -799,22 +799,35 @@ static void draw_grid_icon(uint16_t tile_x, uint16_t tile_y, uint8_t slot, int i
     }
 }
 
+/* The preset field is 24 bytes including NUL; fit every supported name. */
+static void render_preset_name(const pa_ui_ctx_t *ui, uint16_t y) {
+    char name[sizeof(ui->preset_name)];
+    memcpy(name, ui->preset_name, sizeof(name));
+    name[sizeof(name) - 1] = '\0';
+    const char *label = name[0] ? name : "UNNAMED";
+    unsigned n = (unsigned)strlen(label);
+    uint8_t scale = n <= 18u ? 2u : 1u;
+    ui_draw_str_scaled(8, (uint16_t)(y + (scale == 1u ? 3u : 0u)),
+                       label, ONYX_COL_TEXT, ONYX_COL_BG, scale);
+}
+
 /* Render Home Screen Header */
 static void render_home_header(const pa_ui_ctx_t *ui) {
-    /* 1. "PRESET" label at (10, 19) */
-    ui_draw_str(10, 19, (ui->play_mode == 1) ? "STOMP" : "PRESET", (ui->play_mode == 1) ? ONYX_COL_OK : ONYX_COL_MUTE, ONYX_COL_BG);
+    /* 1. Mode label */
+    ui_draw_str(10, 9, (ui->play_mode == 1) ? "STOMP" : "PRESET", (ui->play_mode == 1) ? ONYX_COL_OK : ONYX_COL_MUTE, ONYX_COL_BG);
 
-    /* 2. Yellow preset identifier "P08" at (8, 32) in 3x scale */
+    /* 2. Yellow preset identifier and name */
     char pstr[4];
     fmt_preset(pstr, ui->preset_index);
-    ui_draw_str_scaled(8, 32, pstr, ONYX_COL_SELECT, ONYX_COL_BG, 3);
+    ui_draw_str_scaled(8, 21, pstr, ONYX_COL_SELECT, ONYX_COL_BG, 3);
 
     /* 3. Status icons: USB + Bluetooth + Battery (one row on the y=14 centre line) */
     draw_status_cluster(ui, 0);
 
     /* 4. Segmented IN / OUT level meters (symmetrically framing preset number) */
-    draw_seg_meter(119, 38, 104, 5, ui->in_peak_pct, "IN");
-    draw_seg_meter(119, 51, 104, 5, ui->out_peak_pct, "OUT");
+    draw_seg_meter(119, 25, 104, 5, ui->in_peak_pct, "IN");
+    draw_seg_meter(119, 38, 104, 5, ui->out_peak_pct, "OUT");
+    render_preset_name(ui, 49);
 
     /* 5. Moving Mode Header Banner OR Master Volume Bar */
     if (ui->view == PA_UI_VIEW_MOVING) {
@@ -995,15 +1008,16 @@ static void render_home_list(const pa_ui_ctx_t *ui, const pa_fx_chain_t *chain) 
 
     draw_status_cluster(ui, 1);
 
-    st7735s_fill_rect(0, 39, DISP_W, 1, ONYX_COL_LINE);
+    render_preset_name(ui, 38);
+    st7735s_fill_rect(0, 53, DISP_W, 1, ONYX_COL_LINE);
 
-    /* 8 rows of 24px */
+    /* 8 rows of 23px */
     for (int i = 0; i < 8; i++) {
         uint8_t slot = (chain && chain->slot_order[i] < PA_SLOT_COUNT) ? chain->slot_order[i] : i;
         const fx_node_t *nd = chain ? chain->slots[slot] : 0;
         int on = NODE_SHOWN_ON(nd) ? 1 : 0;
         int sel = (i == ui->cursor_slot_idx);
-        uint16_t y = (uint16_t)(44 + i * 24);
+        uint16_t y = (uint16_t)(55 + i * 23);
 
         if (sel) {
             fill_rounded_box(4, y + 1, 232, 22, ONYX_COL_PANEL);
@@ -1252,6 +1266,7 @@ static void render_bank_mode(const pa_ui_ctx_t *ui, const pa_fx_chain_t *chain) 
     fmt_preset(pstr, ui->preset_index);
     ui_draw_str_scaled(80, 48, pstr, ONYX_COL_SELECT, ONYX_COL_BG, 4);
     ui_draw_str(94, 94, "BANK MODE", ONYX_COL_MUTE, ONYX_COL_BG);
+    render_preset_name(ui, 106);
 
     /* 8-block on/off strip */
     uint16_t sx = 10;
@@ -1298,7 +1313,7 @@ static void render_bank_mode(const pa_ui_ctx_t *ui, const pa_fx_chain_t *chain) 
         }
     }
 
-    ui_draw_str(14, 228, "< >: BANK   VOL -/+: SLOT   HOME: EXIT", ONYX_COL_MUTE, ONYX_COL_BG);
+    ui_draw_str(14, 228, "PARA: BANK   KEYS: SLOT   HOME: EXIT", ONYX_COL_MUTE, ONYX_COL_BG);
 }
 
 /* Render Tuner Screen */

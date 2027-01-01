@@ -1,5 +1,7 @@
-# SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 The Onyx Authors (@28spawn)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Copyright (C) 2026 The Onyx Authors (@28spawn)
+
 """The emulator's front-panel buttons: press, release, click and HOLD.
 
 Why this test exists
@@ -613,7 +615,7 @@ check(row_ is not None and row_[2] >= 9 and row_[3] <= 19 and row_[1] < 190, f"b
 # the list's top-right icons with the battery % OFF are pixel-for-pixel where the Settings screen's are (the same row)
 def icon_mask(im):
     bg = tuple(im[2, 150])
-    return {(x, y) for y in range(0, 30) for x in range(150, 240) if tuple(im[y, x]) != bg}
+    return {(x, y) for y in range(0, 22) for x in range(150, 240) if tuple(im[y, x]) != bg}
 
 
 display_row(2)                                  # GRID -> LIST again
@@ -644,7 +646,7 @@ tick(10)
 def tag_pixels(row):
     """pixels of the tag box's right padding (x 192-193, inside the box in stomp mode; empty row background elsewhere) that differ from the row background at x 157"""
     im = lcd()
-    y0 = 44 + row * 24
+    y0 = 55 + row * 23
     ref = tuple(im[y0 + 10, 157])
     return sum(1 for yy in range(y0 + 5, y0 + 17) for x in (192, 193) if tuple(im[yy, x]) != ref)
 

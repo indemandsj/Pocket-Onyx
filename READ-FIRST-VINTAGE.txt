@@ -16,3 +16,12 @@ Return the build log, the ELF in custom-fw/build_pi32, and the new release
 folder for review. Do not install any result before review. A valid package
 cannot prove the unit will boot or have enough real-world CPU/stack margin.
 User flash backup is not included in this source tree.
+
+UI FOLLOW-UP: the vintage-ui branch adds names to Grid, List and Bank views;
+keeps the original PRESET/STOMP controls. Native macOS emulator and front-panel
+regression tests passed, and the user approved the emulator appearance. This
+UI build has not been built with JieLi or installed on hardware. The
+v1.19-vintage tag records the previous hardware-tested source.
+
+The bass-only preset configuration is in examples/bass-bank; the user NAM and
+IR blobs remain separate private assets. This is NOT a factory preset bank.

@@ -1026,16 +1026,16 @@ const STAGE_NAMES = ["DYN", "DRIVE", "NAM-GRU", "CAB-IR", "EQ", "MOD", "DELAY", 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 const GROOVE_NAMES = [
-  "8 Beat 1 (Pop)", "8 Beat 2 (Rock)", "8 Beat 3", "8 Beat 4", "8 Beat 5",
-  "16 Beat 1", "16 Beat 2", "16 Beat 3", "16 Beat 4", "16 Beat 5",
-  "Rock 'n' Roll", "Classic Rock", "Pop Rock", "Slow Rock", "Rock Shuffle", "Rock Ballad",
-  "Punk", "New Wave", "Hard Rock", "Metal (Double-Kick)",
-  "Classic Funk", "Funk Rock", "Electric Funk", "Soul", "R&B Backbeat",
-  "Jazz Swing", "Big Band", "Fusion", "Swing 4/4", "Dixieland",
-  "Texas Blues", "Country", "Country Folk", "Rockabilly", "Bluegrass",
-  "Bossa Nova", "Rumba", "Samba", "Cha Cha", "Tango",
-  "Metronome 1/4", "Metronome 2/4", "Metronome 3/4", "Metronome 4/4",
-  "Metronome 5/4", "Metronome 6/4", "Metronome 7/4", "Metronome 3/8", "Metronome 6/8"
+  "8 BEAT 1", "8 BEAT 2", "8 BEAT 3", "8 BEAT 4", "16 BEAT 1",
+  "16 BEAT 2", "16 BEAT 3", "16 BEAT 4", "POP 1", "POP 2",
+  "ROCK 1", "ROCK 2", "HARD ROCK", "HALF TIME", "PUNK",
+  "METAL 1", "METAL 2", "DISCO", "FUNK 1", "FUNK 2",
+  "SOUL", "MOTOWN", "HIP HOP", "REGGAE", "BALLAD",
+  "COUNTRY", "TRAIN", "BOSSA", "SAMBA", "LATIN ROCK",
+  "TRIBAL", "SHUFFLE 1", "SHUFFLE 2", "HALF SHUFFLE", "BLUES 12/8",
+  "SWING", "JAZZ", "BOOGIE", "GOSPEL", "ROCKABILLY",
+  "METRO 0", "METRO 1", "METRO 2", "METRO 3 (4/4)", "METRO 4",
+  "METRO 5", "METRO 6", "METRO 7", "METRO 8"
 ];
 
 const SLOT_TYPES = [
@@ -2226,7 +2226,17 @@ async function pollState() {
 function initDrumPatterns() {
   const sel = document.getElementById("drumPattern");
   if (!sel) return;
-  sel.innerHTML = GROOVE_NAMES.map((name, idx) => `<option value="${idx}">${idx}: ${name}</option>`).join("");
+  function populate(names) {
+    const selected = sel.value;
+    sel.replaceChildren(...names.map((name, idx) => new Option(`${idx}: ${name}`, idx)));
+    if (selected !== "") sel.value = selected;
+  }
+  populate(GROOVE_NAMES);
+  fetch("/api/grooves").then(r => r.json()).then(({names}) => {
+    if (Array.isArray(names) && names.length === GROOVE_NAMES.length) {
+      populate(names.map((name, i) => i === 43 ? name + " (4/4)" : name));
+    }
+  }).catch(() => {});
 }
 
 initDrumPatterns();

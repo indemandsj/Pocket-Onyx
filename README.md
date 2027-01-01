@@ -67,11 +67,11 @@ Onyx runs at **44.1 kHz in 64-sample blocks** ($\approx 1.45\text{ ms}$ buffer l
 |---|---|
 | **`HOME` (Tap)** | **Universal Home**: Returns to the home screen. When on the home screen, opens the **Settings Menu** (Global EQ, Grid/List view toggle, footswitch mappings, diagnostics, and factory reset). |
 | **`HOME` (Hold 1.5 s)** | **Toggle Stomp / Preset Mode**: Switches the front panel between **PRESET Mode** (instant preset navigation) and **STOMP Mode** (using buttons as individual effect on/off bypass pedals). |
-| **`PARA` (Rotate)** | **Navigate**: Moves the cursor across the 8 effect blocks in the signal chain. Inside menus and editors, adjusts knob values. |
+| **`PARA` (Rotate)** | **Navigate**: In PRESET mode, moves the cursor across the 8 effect blocks. In STOMP mode, recalls presets P01–P80. Inside menus and editors, adjusts knob values. |
 | **`PARA` (Click)** | **Edit Block**: Opens the deep parameter editor for the highlighted effect. Click again to toggle between selecting parameters and editing their values. |
 | **`PARA` (Hold 1.0 s)** | **Save Preset**: Opens the "Save to" dialog to store the current tone, edit preset names, or copy settings to any preset slot (`P01`–`P80`). |
 | **`PARA` (Hold 2.0 s)** | **Reorder Signal Chain (Moving Mode)**: Lifts the highlighted block. Turn `PARA` left or right to move the block anywhere in the 8-slot chain. Click `PARA` to drop it into place, or press `HOME` to cancel. |
-| **`<` / `>` (Tap)** | Decrements/increments the active preset (`P01` .. `P80`). Inside editors, navigates fields. |
+| **`<` / `>` (Tap)** | Decrements/increments the active preset (`P01` .. `P80`) in PRESET mode. In STOMP mode, toggles assigned effects. Inside editors, navigates fields. |
 | **`VOL-` / `VOL+` (Tap)** | Adjusts master hardware output volume with an on-screen visual overlay. |
 
 ### 2. Quick-Access Key Combinations (Chords)

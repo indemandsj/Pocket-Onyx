@@ -5,21 +5,22 @@ custom-fw/emu/server.py — Onyx Live Firmware Emulator & ASIO Audio Host
 Features:
   - Enables PortAudio ASIO (`SD_ENABLE_ASIO=1`) to connect directly to USB ASIO audio interfaces
     (with automatic fallback to WASAPI / WDM-KS / MME audio endpoints).
-  - Loads `pocket_amp_emu.dll` (compiled from all 24 C firmware modules) via ctypes.
+  - Loads the platform-native firmware library via ctypes.
   - Streams real-time 44.1 kHz audio (128-sample blocks) through the C firmware's 8-slot DSP chain,
     0x01EE0400 hardware accelerator model, 16-unit Q21 GRU NAM engine, and Q18 FIR Cab convolver.
   - Hosts the interactive HTML5 Front Panel UI at http://localhost:8080 with live .nam and .wav IR hot-loading.
 """
 
 import os
-# Enable ASIO in sounddevice BEFORE importing sounddevice
-os.environ["SD_ENABLE_ASIO"] = "1"
+import sys
+# Enable ASIO only on Windows, before importing sounddevice.
+if sys.platform == "win32":
+    os.environ["SD_ENABLE_ASIO"] = "1"
 
 import base64
 import ctypes
 import json
 import math
-import sys
 import threading
 import time
 import wave
@@ -34,7 +35,8 @@ import sounddevice as sd
 from nam_loader import parse_nam_file, parse_wav_ir, parse_riff_wav
 
 EMU_DIR = Path(__file__).resolve().parent
-DLL_PATH = EMU_DIR / "pocket_amp_emu.dll"
+from native_library import LIBRARY_PATH
+DLL_PATH = LIBRARY_PATH
 UI_HTML_PATH = EMU_DIR / "ui.html"
 
 SAMPLE_RATE = 44100
@@ -150,6 +152,11 @@ dll.emu_set_slot_param.restype = None
 
 dll.emu_set_drums.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
 dll.emu_set_drums.restype = None
+if hasattr(dll, "emu_get_groove_count"):
+    dll.emu_get_groove_count.argtypes = []
+    dll.emu_get_groove_count.restype = ctypes.c_int
+    dll.emu_get_groove_name.argtypes = [ctypes.c_int]
+    dll.emu_get_groove_name.restype = ctypes.c_char_p
 
 dll.emu_feed_sysex_bytes.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint32]
 dll.emu_feed_sysex_bytes.restype = None
@@ -447,11 +454,13 @@ def discover_audio_options():
         api_name = api["name"]
         if "ASIO" in api_name:
             continue
-        ge_ins = [i for i in api["devices"] if any(k in devs[i]["name"].upper() for k in ["AUDIO", "USB", "CODEC"]) and devs[i]["max_input_channels"] > 0]
-        ge_outs = [i for i in api["devices"] if any(k in devs[i]["name"].upper() for k in ["AUDIO", "USB", "CODEC"]) and devs[i]["max_output_channels"] > 0]
+        ge_ins = [i for i in api["devices"] if (sys.platform != "win32" or any(k in devs[i]["name"].upper() for k in ["AUDIO", "USB", "CODEC"])) and devs[i]["max_input_channels"] > 0]
+        ge_outs = [i for i in api["devices"] if (sys.platform != "win32" or any(k in devs[i]["name"].upper() for k in ["AUDIO", "USB", "CODEC"])) and devs[i]["max_output_channels"] > 0]
         for in_i in ge_ins:
             for out_i in ge_outs:
-                if "DIRECTSOUND" in api_name.upper():
+                if "CORE AUDIO" in api_name.upper():
+                    prio = 0 if in_i == out_i else 6
+                elif "DIRECTSOUND" in api_name.upper():
                     prio = 1
                 elif "WASAPI" in api_name.upper():
                     prio = 3
@@ -474,8 +483,8 @@ def discover_audio_options():
         "in_dev": None,
         "out_dev": None,
         "is_asio": False,
-        "label": "[PC Audio] Windows Default Output (Shared)",
-        "priority": 10,
+        "label": "[System Audio] Default Input / Output",
+        "priority": 5 if sys.platform == "darwin" else 10,
     })
 
     # 4. Safe Offline Simulation (Sound Card Free / PC Audio Safe)
@@ -837,6 +846,14 @@ class EmuRequestHandler(BaseHTTPRequestHandler):
             screens_dir = (EMU_DIR.parent / "ui_design" / "screens").resolve()
             names = sorted([f.name for f in screens_dir.glob("*.png")]) if screens_dir.exists() else []
             self._send_json({"screens": names})
+            return
+
+        if self.path == "/api/grooves":
+            names = []
+            if hasattr(dll, "emu_get_groove_count"):
+                names = [dll.emu_get_groove_name(i).decode("ascii")
+                         for i in range(dll.emu_get_groove_count())]
+            self._send_json({"names": names})
             return
 
         if self.path == "/api/devices":
@@ -1301,7 +1318,7 @@ def main():
     host = "127.0.0.1"
     argv = sys.argv[1:]
     if "--help" in argv or "-h" in argv:
-        print("usage: server.py [--port N] [--host ADDR]   (default: 127.0.0.1:8080)")
+        print("usage: server.py [--offline] [--port N] [--host ADDR]   (default: 127.0.0.1:8080)")
         return
     if "--port" in argv:
         i = argv.index("--port")
@@ -1327,7 +1344,7 @@ def main():
         except Exception as e:
             print(f"[CAB] Warning loading default IR: {e}")
 
-    start_audio_stream()
+    start_audio_stream("offline" if "--offline" in argv else "")
     threading.Thread(target=fallback_dsp_worker, daemon=True).start()
 
     if host == "::":
