@@ -109,4 +109,11 @@
 #define PA_RAMFN
 #endif
 
+/* Device scratch buffers must live in the linker pool; hosts have no such region. */
+#if defined(PA_HOST_BUILD) || defined(PA_HOST_SIM) || defined(PA_EMU_DLL) || defined(__wasm__) || defined(__EMSCRIPTEN__)
+#define PA_POOL_SECTION
+#else
+#define PA_POOL_SECTION __attribute__((section(".pool")))
+#endif
+
 #endif /* PA_CONFIG_H */

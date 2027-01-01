@@ -24,7 +24,12 @@
 
 #include "pa_drums.h"
 #include "pa_config.h"
+#define PA_DRUM_PATTERNS_FILE "../src/dsp/bass_grooves.inc"
+#ifdef PA_DRUM_PATTERNS_FILE
+#include PA_DRUM_PATTERNS_FILE
+#else
 #include "../src/dsp/drum_patterns.inc"
+#endif
 
 /* The host stubs the other DSP suites use: the device's pool allocator is compiled
  * out on the host (it needs the .pool section), and the drum engine does not use it. */
@@ -97,9 +102,27 @@ static void test_table(void) {
     }
     printf("       %d of %u grooves use exactly 3 voices; toms in %d\n",
            three, PA_DRUM_GROOVE_STYLE_COUNT, tom_styles);
+#ifdef PA_DRUM_PATTERNS_FILE
+    /* The alternate library intentionally has sparse technique exercises and
+     * occasional open-hat variations. Never relax the stock-bank assertions. */
+    check(over4 == 0, "alternate grooves use at most four lanes (%d exceptions)", over4);
+    const uint32_t sparse_masks[] = {PA_DRUM_L_KICK, PA_DRUM_L_KICK|PA_DRUM_L_SNARE, PA_DRUM_L_SNARE};
+    const int sparse_ids[] = {6,7,14};
+    for (int j = 0; j < 3; ++j) {
+        int i = sparse_ids[j]; uint32_t used = 0;
+        for (int s = 0; s < k_groove_len[i]; ++s) used |= k_groove_steps[k_groove_off[i]+s] & PA_DRUM_L_MASK;
+        check(used == sparse_masks[j], "%s has exactly its intended practice lanes", k_groove_names[i]);
+    }
+    check(k_groove_len[47] == 48 && k_groove_len[48] == 96, "gap and bar-off exercises have intended lengths");
+    int silent_gap = 1, silent_bar = 1;
+    for (int s = 24; s < 48; ++s) if (k_groove_steps[k_groove_off[47]+s]) silent_gap = 0;
+    for (int s = 48; s < 96; ++s) if (k_groove_steps[k_groove_off[48]+s]) silent_bar = 0;
+    check(silent_gap && silent_bar, "gap click and bar-off have deliberately silent sections");
+#else
     check(three * 10 >= (int)PA_DRUM_GROOVE_STYLE_COUNT * 9 && over4 == 0,
           "grooves are kick + snare + one timekeeper (%d of %u use 3 voices, %d use more than 4)",
           three, PA_DRUM_GROOVE_STYLE_COUNT, over4);
+#endif
     check(n_crash == 0 && n_bell == 0, "no crash and no ride bell inside a loop (%d / %d grooves)",
           n_crash, n_bell);
     check(ride_bad == 0, "the ride is only used by SWING and JAZZ (%d others)", ride_bad);

@@ -1361,7 +1361,7 @@ async function otaFind(acc, wantOta, ms) {       // a pair that answers the quer
   while (Date.now() < end) {
     const outs = [...acc.outputs.values()];
     for (const i of acc.inputs.values()) {
-      if (i.state === "disconnected" || !/pocket|donner|custom midi|onyx|update|ota|usb-midi|composite/i.test(i.name || "")) continue;
+      if (i.state === "disconnected" || !/pocket|donner|custom midi|onyx|felucca|update|ota|usb-midi|composite/i.test(i.name || "")) continue;
       const o = outs.find((x) => x.name === i.name && x.state !== "disconnected"); if (!o) continue;
       try { await i.open(); await o.open(); } catch (_) { continue; }
       const l = new OtaLink(i, o); l.send(OTA_QUERY);

@@ -1,0 +1,18 @@
+ONYX VINTAGE — SOURCE-ONLY EXPERIMENTAL CANDIDATE — DO NOT FLASH
+Based on baseline-v1.19 (d9dc075), not the development branch.
+Only groove/kit, selection and groove-range validation, plus host portability
+changes that retain device memory placement, and a bounds-safe OTA identity copy. Radio off. No USB/dropout or
+bass-tuner change. Original firmware releases intentionally removed here.
+
+Windows: copy this whole folder to a local Windows directory (e.g.
+C:\OnyxVintage). In PowerShell in that directory run:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Build-Vintage.ps1 *>&1 | Tee-Object vintage-build.log
+The dependency installer checks its pinned JieLi download; answer prompts
+as appropriate. It does not install firmware on the device. Keep Pocket AMP
+disconnected. The build performs the original link, host suites and package
+checks, using the generated vintage assets directly.
+
+Return the build log, the ELF in custom-fw/build_pi32, and the new release
+folder for review. Do not install any result before review. A valid package
+cannot prove the unit will boot or have enough real-world CPU/stack margin.
+User flash backup is not included in this source tree.

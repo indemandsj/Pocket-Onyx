@@ -67,15 +67,7 @@ $AppBin    = Join-Path $RepoRoot "custom-fw\build_app.bin"
 $OutUfw    = Join-Path $RepoRoot "custom-fw\Pocket_AMP_Custom.ufw"
 $OutFwsc   = Join-Path $RepoRoot "custom-fw\Pocket_AMP_Custom.fwsc"
 $OutArea   = Join-Path $RepoRoot "custom-fw\Pocket_AMP_Custom_app_area.bin"      # the app area (flash 0x4000..0x85FFF): what the web editor and jl_safe_flash.py take
-$TemplateFwsc = if ($env:STOCK_FWSC -and (Test-Path $env:STOCK_FWSC)) {
-    $env:STOCK_FWSC
-} elseif (Test-Path (Join-Path $RepoRoot "Pocket AMP.fwsc")) {
-    Join-Path $RepoRoot "Pocket AMP.fwsc"
-} elseif ($env:USERPROFILE -and (Test-Path (Join-Path $env:USERPROFILE "Downloads\Pocket AMP.fwsc"))) {
-    Join-Path $env:USERPROFILE "Downloads\Pocket AMP.fwsc"
-} else {
-    Join-Path $RepoRoot "Pocket AMP.fwsc"
-}
+$TemplateFwsc = Join-Path $RepoRoot "NO-STOCK-TEMPLATE-DO-NOT-CREATE.fwsc"
 foreach ($f in @($AppBin, $OutUfw, $OutFwsc)) {
     if (Test-Path $f) { Remove-Item -Force $f }
 }

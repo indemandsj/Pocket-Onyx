@@ -1,0 +1,9 @@
+{
+  "baseline": "d9dc07590eacd2bd66a66b56670598f3f62e2eda",
+  "hardware_radio": "disabled",
+  "asset_sha256": {
+    "vintage_kit.inc": "074b996aafe222d1e45c4491150403ff128681acf6f165bd633ee082959a2d9f",
+    "bass_grooves.inc": "ce5f874529d87a379e99923374bb60709264217f70ba4dc08339554850c0155c"
+  },
+  "status": "SOURCE ONLY - DO NOT FLASH"
+}

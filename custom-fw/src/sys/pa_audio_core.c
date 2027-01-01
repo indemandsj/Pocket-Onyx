@@ -437,7 +437,7 @@ static void settings_to_ui(const pa_settings_t *st, pa_ui_ctx_t *ui) {
     ui->tuner.mute_output = st->tuner_mute;
     ui->tuner.ref_a4_hz = (st->tuner_ref_hz >= 430 && st->tuner_ref_hz <= 450) ? st->tuner_ref_hz : 440;
     ui->drum_bpm        = st->drum_bpm;
-    ui->drum_pattern    = st->drum_pattern;
+    ui->drum_pattern    = st->drum_pattern < PA_DRUM_STYLE_COUNT ? st->drum_pattern : 0;
     ui->drum_volume     = st->drum_volume;
     ui->drum_drums_on   = st->drum_drums_on;
     ui->eq_enabled      = st->eq_enabled;
@@ -797,7 +797,7 @@ void pa_audio_core_tick(pa_fx_chain_t *chain, pa_ui_ctx_t *ui, pa_drums_t *drums
      * engine's own METRO handling is keyed off the style number, so the old
      * pa_drums_set_click() switch has gone). */
     pa_drums_set_bpm(drums, ui->drum_bpm);
-    pa_drums_set_style(drums, (uint8_t)(ui->drum_pattern % PA_DRUM_GROOVE_STYLE_COUNT));
+    pa_drums_set_style(drums, (uint8_t)(ui->drum_pattern % PA_DRUM_STYLE_COUNT));
     pa_drums_set_level(drums, ui->drum_volume);
     pa_drums_set_playing(drums, ui->drum_playing);
     /* the playhead shows the step that is sounding (not the next one), so the tall

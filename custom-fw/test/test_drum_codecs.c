@@ -1,5 +1,7 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
-/* Copyright (C) 2026 The Onyx Authors (@28spawn) */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Copyright (C) 2026 The Onyx Authors (@28spawn) */
+
 /* custom-fw/test/test_drum_codecs.c - the drum kit's decoders and synthesisers (src/dsp/drum_codec.h)
  *
  *   [1] G.711 mu-law: every code decodes to the standard value, and a round trip stays within the format's step
@@ -108,6 +110,27 @@ static int crossings(const float *x, int a, int b) {
     return c;
 }
 
+#ifdef PA_DRUM_KIT_FILE
+/* Recorded samples have no prescribed synthetic fundamental. Verify every
+ * voice's exact declared length, deterministic decoding and dynamic range. */
+static void test_synth(void) {
+    static float a[30000], b[30000];
+    printf("[3] the recorded voices\n");
+    for (uint32_t v = 0; v < PA_DRUM_VOICE_COUNT; ++v) {
+        uint32_t n = pa_drums_voice_decode(v, a, 30000u);
+        CHECK(n == k_voice[v].frames && n > 0 && n <= 30000, "voice %u: exact frame count (%u)", v, n);
+        if (!n || n > 30000) continue;
+        pa_drums_voice_decode(v, b, 30000u);
+        float pk = 0; int finite = 1;
+        for (uint32_t j = 0; j < n; ++j) {
+            if (!isfinite(a[j])) finite = 0;
+            if (fabsf(a[j]) > pk) pk = fabsf(a[j]);
+        }
+        CHECK(finite && pk > 1000 && pk <= 32768, "voice %u: finite, audible, bounded peak %.0f", v, pk);
+        CHECK(memcmp(a, b, n * sizeof(float)) == 0, "voice %u: deterministic decoding", v);
+    }
+}
+#else
 static void test_synth(void) {
     printf("[3] the synthesised voices\n");
     static const struct { const char *name; uint32_t v; double f_late, f_lo, f_hi; } k[] = {
@@ -140,6 +163,8 @@ static void test_synth(void) {
         }
     }
 }
+
+#endif
 
 /* the bus output of one voice played alone, the audio cut into blocks of `blk` samples */
 static void play(uint32_t v, int blk, int32_t *out, int n) {

@@ -74,11 +74,11 @@ function Test-Runs([string]$Exe, [string[]]$Arguments) {
 }
 
 Write-Host ""
-Write-Host "Onyx - build the firmware WITH Bluetooth LE on this PC" -ForegroundColor White
+Write-Host "Onyx Vintage - USB-only experimental firmware build" -ForegroundColor White
 Write-Host ""
 Write-Host "Please read:" -ForegroundColor Yellow
-Write-Host "  - This build switches the unit's 2.4 GHz radio ON. The published Onyx packages keep it off. A radio transmitter is" -ForegroundColor Yellow
-Write-Host "    regulated in most countries: whether you may operate it is your own responsibility." -ForegroundColor Yellow
+Write-Host "  - The radio remains OFF (PA_BLE=0), matching the published Onyx 1.19." -ForegroundColor Yellow
+Write-Host "  - This is a source-only candidate; do not install until the hardware build is reviewed." -ForegroundColor Yellow
 Write-Host "  - The firmware you build is for your own unit. Please do not pass the built files on." -ForegroundColor Yellow
 Write-Host "  - No warranty. Back up your unit in the Onyx Web Editor before you install any firmware." -ForegroundColor Yellow
 Write-Host ""
@@ -90,29 +90,9 @@ $Repo = $null
 if (Test-Path (Join-Path $Here "custom-fw\build.ps1")) {
     $Repo = $Here
     Ok "this folder is the repository: $Repo"
-    Note "it is used as it is. To build the newest source, update it first (git pull), or run this script from an empty folder."
+    Note "This exact isolated source is used; do not pull or substitute upstream."
 } else {
-    if (-not $WorkDir) { $WorkDir = Join-Path $Here "Pocket-Onyx" }
-    Write-Host "  Downloading the latest source (branch main) from github.com/28spawn/Pocket-Onyx ..."
-    $tmp = Join-Path $Here ("_onyx_src_{0}" -f $PID)
-    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
-    New-Item -ItemType Directory -Force $tmp | Out-Null
-    $zip = Join-Path $tmp "main.zip"
-    Get-Download $RepoZipUrl $zip ""
-    Expand-Zip $zip $tmp
-    Remove-Item -Force $zip
-    $inner = Get-ChildItem $tmp -Directory | Select-Object -First 1
-    if (-not $inner -or -not (Test-Path (Join-Path $inner.FullName "custom-fw\build.ps1"))) { throw "the downloaded source has no custom-fw\build.ps1" }
-    # A compiler an earlier run unpacked inside the old copy (and the three SDK files) are kept: they are large and do not change.
-    foreach ($keep in @("custom-fw\tools\toolchain", "custom-fw\third_party\jieli_sdk_files")) {
-        $old = Join-Path $WorkDir $keep
-        if (Test-Path $old) { Move-Item -Force $old (Join-Path $inner.FullName $keep) }
-    }
-    if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
-    Move-Item $inner.FullName $WorkDir
-    Remove-Item -Recurse -Force $tmp
-    $Repo = $WorkDir
-    Ok "the latest source is in $Repo"
+    throw "The local Vintage source tree is missing. Do not download or substitute upstream."
 }
 
 # ---- 2. Python --------------------------------------------------------------
@@ -212,46 +192,9 @@ if ($CheckOnly) {
     exit 0
 }
 
-# ---- 5. the build -----------------------------------------------------------
-Step "5/5  Building the firmware with Bluetooth LE (tests, compile, effect matrix, package: several minutes)"
-$git = Get-Command git.exe -ErrorAction SilentlyContinue
-$isGit = [bool]($git -and (Test-Path (Join-Path $Repo ".git")))
-# In a git checkout the build writes over the published USB-only package in custom-fw\release, which is tracked. When that folder had no changes before,
-# it is put back afterwards, so that a firmware with the radio on cannot be committed by accident.
-$releaseWasClean = $false
-if ($isGit) { $releaseWasClean = (-not (& git -C $Repo status --porcelain -- custom-fw/release)) }
-$t0 = Get-Date
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo "custom-fw\build.ps1") -Ble
-if ($LASTEXITCODE -ne 0) { throw "The build stopped with an error (see the messages above). No firmware was produced." }
-
-$rel = Get-ChildItem (Join-Path $Repo "custom-fw\release") -Directory | Where-Object { Get-ChildItem $_.FullName -Filter "*.fwsc" | Where-Object { $_.LastWriteTime -ge $t0 } } | Select-Object -First 1
-if (-not $rel) { throw "the build finished but no new package was found in custom-fw\release" }
-$base = $rel.Name
-$out = Join-Path $Here "Onyx-BLE-build"
-if (Test-Path $out) { Remove-Item -Recurse -Force $out }
-New-Item -ItemType Directory -Force $out | Out-Null
-Copy-Item -Force (Join-Path $rel.FullName "$base.fwsc") (Join-Path $out "${base}_BLE.fwsc")
-Copy-Item -Force (Join-Path $rel.FullName "$base.bin")  (Join-Path $out "${base}_BLE.bin")
-Copy-Item -Recurse -Force (Join-Path $rel.FullName "LICENSES") (Join-Path $out "LICENSES")
-Copy-Item -Force (Join-Path $rel.FullName "NOTICE.md") (Join-Path $out "NOTICE.md")
-$sums = ""
-foreach ($f in (Get-ChildItem $out -File)) { $sums += ("{0}  {1}`r`n" -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower(), $f.Name) }
-$readme = "Onyx firmware WITH Bluetooth LE (PA_BLE=1), built on this PC on $($t0.ToString('yyyy-MM-dd HH:mm')).`r`n`r`n" +
-          "  ${base}_BLE.fwsc   the update package: Onyx Web Editor, Firmware tab, Install Firmware`r`n" +
-          "  ${base}_BLE.bin    the app image, for custom-fw\tools\jl_safe_flash.py`r`n`r`n" +
-          "This build switches the unit's 2.4 GHz radio on. It is for your own unit: please do not pass these files on.`r`n" +
-          "Back up the unit in the Onyx Web Editor before you install.`r`n`r`nSHA-256:`r`n" + $sums
-[System.IO.File]::WriteAllText((Join-Path $out "README.txt"), $readme)
-if ($isGit -and $releaseWasClean) {
-    $ErrorActionPreference = "Continue"
-    & git -C $Repo checkout -q -- custom-fw/release 2>$null
-    & git -C $Repo clean -fdq -- custom-fw/release 2>$null
-    $ErrorActionPreference = "Stop"
-    Note "custom-fw\release was put back to the published USB-only package (the BLE build is in Onyx-BLE-build only)."
-}
-
-Write-Host ""
-Write-Host "Done. Your firmware with Bluetooth LE:" -ForegroundColor Green
-Write-Host ("    " + (Join-Path $out "${base}_BLE.fwsc")) -ForegroundColor Green
-Write-Host "Install it with the Onyx Web Editor (custom-fw\web\Onyx_Web_Editor.html, in Chrome or Edge): back up first, then Firmware tab, Install Firmware."
-exit 0
+# ---- 5. build, always with BLE disabled ---------------------------------------
+Step "5/5  Building the Vintage USB-only experimental candidate"
+$env:STOCK_FWSC = ""
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo "custom-fw\build.ps1") -Product "Onyx-Vintage" -Experimental
+if ($LASTEXITCODE -ne 0) { throw "Candidate build failed. Do not install anything." }
+Write-Host "Build finished. Return the log and new .bin/.fwsc plus ELF for inspection. Do NOT flash." -ForegroundColor Yellow

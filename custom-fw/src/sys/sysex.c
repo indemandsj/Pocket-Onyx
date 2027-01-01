@@ -4,12 +4,14 @@
  * src/sys/sysex.c — M-VAVE Pocket Amp SysEx Streaming Parser & Command Dispatcher
  */
 #include <string.h>
+#include "../../include/pa_config.h"
 #include "../../include/pa_sysex.h"
 #include "../../include/pa_user_nam.h"
 #include "../../include/pa_user_cab.h"
 #include "../../include/pa_fx.h"
 #include "../../include/pa_preset.h"
 #include "../../include/pa_settings.h"
+#include "../../include/pa_drums.h"
 
 #include "../../include/pa_spi_nor.h"
 #include "../../include/pa_flash_map.h"
@@ -46,8 +48,8 @@ static pa_sysex_parser_t  g_sx;
  * The buffers are in .pool (NOLOAD), so they do not grow the flash image. */
 #define SX_PACK_MAX 384u   /* the packed bytes of one message */
 
-static uint8_t  g_sx_pack[SX_PACK_MAX]   __attribute__((section(".pool")));
-static uint8_t  g_sx_inner[SX_PACK_MAX]  __attribute__((section(".pool")));
+static uint8_t  g_sx_pack[SX_PACK_MAX]   PA_POOL_SECTION;
+static uint8_t  g_sx_inner[SX_PACK_MAX]  PA_POOL_SECTION;
 static uint32_t g_sx_pack_len = 0;
 static uint8_t  g_sx_in_msg   = 0;
 
@@ -169,7 +171,7 @@ static uint32_t pa_sysex_state_block(uint8_t *out) {
 /* 32 KB scratch for streaming a NAM/IR blob in over SysEx (PA_UPLOAD_BUFFER_SIZE).
  * It belongs in .pool (NOLOAD, so it does not grow the flash image) - in .bss it
  * pushed the RAM region over budget. */
-static pa_upload_session_t g_upload __attribute__((section(".pool")));
+static pa_upload_session_t g_upload PA_POOL_SECTION;
 
 void pa_upload_session_init(void) {
     memset(&g_upload, 0, sizeof(g_upload));
@@ -297,7 +299,7 @@ static void commit_upload_session(void) {
                 if (st.usb_sample_rate > 1) st.usb_sample_rate = 1;
                 if (st.tuner_ref_hz < 430 || st.tuner_ref_hz > 450) st.tuner_ref_hz = 440;
                 if (st.drum_bpm < 40 || st.drum_bpm > 260) st.drum_bpm = 120;
-                if (st.drum_pattern > 39) st.drum_pattern = 0;
+                if (st.drum_pattern >= PA_DRUM_STYLE_COUNT) st.drum_pattern = 0;
                 if (st.drum_volume > 100) st.drum_volume = 70;
                 if (st.output_limit_mode > 2) st.output_limit_mode = 0;
                 if (st.usb_loopback > 1) st.usb_loopback = 1;

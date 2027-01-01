@@ -3,11 +3,12 @@
 /* custom-fw/src/dsp/drums_synth.c — Groove Station drum machine
  *
  * Plays the project's own rhythm library (src/dsp/drum_patterns.inc, written in
- * tools/gen_drum_patterns.py) with the project's own synthesised kit
+ * tools/gen_drum_patterns.py) with the project's own synthesised default kit
  * (src/dsp/drum_kit.inc, made by tools/gen_drum_kit.py): kick, snare, side stick, closed
  * hat, pedal hat, open hat, crash, ride, ride bell and three toms - one voice per lane -
  * plus the metronome click.  The drum voices are stored at 22.05 kHz and played back at
- * half speed into the 44.1 kHz output.  No recordings of any product are used.
+ * half speed into the 44.1 kHz output. The default kit uses no recordings. A
+ * local imported one-shot kit can be selected at build time for host audition.
  *
  * The sequencer clock is exact: the step length is 220500 / BPM samples in 16.16, so a
  * four-bar loop is four bars of wall-clock time at any tempo and the groove never drifts.
@@ -18,8 +19,21 @@
 #include "fixedpoint.h"
 
 #include "drum_codec.h"
+#define PA_DRUM_PATTERNS_FILE "bass_grooves.inc"
+#define PA_DRUM_KIT_FILE "vintage_kit.inc"
+#ifdef PA_DRUM_PATTERNS_FILE
+#include PA_DRUM_PATTERNS_FILE
+#else
 #include "drum_patterns.inc"
+#endif
+/* Alternate kits are build-time only; the default and its provenance stay intact. */
+#ifdef PA_DRUM_KIT_FILE
+#include PA_DRUM_KIT_FILE
+#define KIT_KIND(name, fallback) KIT_##name##_KIND
+#else
 #include "drum_kit.inc"
+#define KIT_KIND(name, fallback) fallback
+#endif
 
 /* The whole drum engine runs at the kit's own rate, 22.05 kHz: every voice advances one source sample a tick (two output samples), the
  * voices are summed, and the bus (low-pass, limiter, level) works on that sum.  Only the finished bus is brought up to the 44.1 kHz
@@ -45,19 +59,19 @@ typedef struct {
 
 #define KIT_V(kind, data, n, trim) { &(data), (kind), (n), (trim), 6 }
 static const pa_drum_voice_def_t k_voice[PA_DRUM_VOICE_COUNT] = {
-    /* KICK    */ KIT_V(PA_DK_KICK,   k_kit_kick,    KIT_KICK_N,    32768),   /*   0 dB */
-    /* SNARE   */ KIT_V(PA_DK_ADPCM4, k_kit_snare,   KIT_SNARE_N,   29200),   /*  -1 dB */
-    /* RIM     */ KIT_V(PA_DK_ADPCM4, k_kit_rim,     KIT_RIM_N,     18400),   /*  -5 dB */
-    /* HAT     */ KIT_V(PA_DK_ADPCM4, k_kit_hat,     KIT_HAT_N,     11600),   /*  -9 dB */
-    /* PEDAL   */ KIT_V(PA_DK_ADPCM4, k_kit_pedal,   KIT_PEDAL_N,   10400),   /* -10 dB */
-    /* OPEN    */ KIT_V(PA_DK_ULAW8,  k_kit_open,    KIT_OPEN_N,    13000),   /*  -8 dB */
-    /* CRASH   */ KIT_V(PA_DK_ULAW8,  k_kit_crash,   KIT_CRASH_N,   16400),   /*  -6 dB */
-    /* RIDE    */ KIT_V(PA_DK_ADPCM4, k_kit_ride,    KIT_RIDE_N,    11600),   /*  -9 dB */
-    /* BELL    */ KIT_V(PA_DK_ADPCM4, k_kit_bell,    KIT_BELL_N,    11600),   /*  -9 dB */
-    /* TOM_LO  */ KIT_V(PA_DK_TOM,    k_kit_tom_lo,  KIT_TOM_LO_N,  26000),   /*  -2 dB */
-    /* TOM_MID */ KIT_V(PA_DK_TOM,    k_kit_tom_mid, KIT_TOM_MID_N, 24500),   /* -2.5 dB */
-    /* TOM_HI  */ KIT_V(PA_DK_TOM,    k_kit_tom_hi,  KIT_TOM_HI_N,  23200),   /*  -3 dB */
-    /* CLICK   */ KIT_V(PA_DK_PCM16,  k_kit_click,   KIT_CLICK_N,   29491),
+    /* KICK    */ KIT_V(KIT_KIND(KICK, PA_DK_KICK), k_kit_kick,    KIT_KICK_N,    32768),   /*   0 dB */
+    /* SNARE   */ KIT_V(KIT_KIND(SNARE, PA_DK_ADPCM4), k_kit_snare,   KIT_SNARE_N,   29200),   /*  -1 dB */
+    /* RIM     */ KIT_V(KIT_KIND(RIM, PA_DK_ADPCM4), k_kit_rim,     KIT_RIM_N,     18400),   /*  -5 dB */
+    /* HAT     */ KIT_V(KIT_KIND(HAT, PA_DK_ADPCM4), k_kit_hat,     KIT_HAT_N,     11600),   /*  -9 dB */
+    /* PEDAL   */ KIT_V(KIT_KIND(PEDAL, PA_DK_ADPCM4), k_kit_pedal,   KIT_PEDAL_N,   10400),   /* -10 dB */
+    /* OPEN    */ KIT_V(KIT_KIND(OPEN, PA_DK_ULAW8), k_kit_open,    KIT_OPEN_N,    13000),   /*  -8 dB */
+    /* CRASH   */ KIT_V(KIT_KIND(CRASH, PA_DK_ULAW8), k_kit_crash,   KIT_CRASH_N,   16400),   /*  -6 dB */
+    /* RIDE    */ KIT_V(KIT_KIND(RIDE, PA_DK_ADPCM4), k_kit_ride,    KIT_RIDE_N,    11600),   /*  -9 dB */
+    /* BELL    */ KIT_V(KIT_KIND(BELL, PA_DK_ADPCM4), k_kit_bell,    KIT_BELL_N,    11600),   /*  -9 dB */
+    /* TOM_LO  */ KIT_V(KIT_KIND(TOM_LO, PA_DK_TOM), k_kit_tom_lo,  KIT_TOM_LO_N,  26000),   /*  -2 dB */
+    /* TOM_MID */ KIT_V(KIT_KIND(TOM_MID, PA_DK_TOM), k_kit_tom_mid, KIT_TOM_MID_N, 24500),   /* -2.5 dB */
+    /* TOM_HI  */ KIT_V(KIT_KIND(TOM_HI, PA_DK_TOM), k_kit_tom_hi,  KIT_TOM_HI_N,  23200),   /*  -3 dB */
+    /* CLICK   */ KIT_V(KIT_KIND(CLICK, PA_DK_PCM16), k_kit_click,   KIT_CLICK_N,   29491),
 };
 
 /* MIDI velocity (the step's 4-bit field, i.e. MIDI velocity >> 3) to linear amplitude,
